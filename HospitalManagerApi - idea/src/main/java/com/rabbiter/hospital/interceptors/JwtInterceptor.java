@@ -54,7 +54,7 @@ public class JwtInterceptor implements HandlerInterceptor {
             "/admin/findDoctor",
             "/doctor/findPatientById", "/doctor/updateStar",
             "/patient/findDoctorBySection", "/patient/addOrder", "/patient/findOrderByPid", "/patient/pdf",
-            "/order/findOrderTime", "/order/updatePrice",
+            "/arrange/findByTime", "/order/findOrderTime", "/order/updatePrice",
             "/bed/findBedByPid");
 
     /** 这个接口里的dId是要查看的医生，不要求是本人 */
