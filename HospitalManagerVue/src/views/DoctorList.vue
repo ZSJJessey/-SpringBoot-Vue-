@@ -32,13 +32,13 @@
                 >
                     <el-button size="small" type="success">一键导入</el-button>
                 </el-upload>
-            </el-col>
-
+            </el-col> -->
+            <!-- 导出数据 -->
             <el-col :span="2">
                 <el-button size="small" type="success" @click="exportDoctors"
                     >一键导出</el-button
                 ></el-col
-            > -->
+            >
         </el-row>
 
         <div style="margin-top:20px;">
@@ -416,7 +416,7 @@ export default {
         },
         //导出医生信息
         exportDoctors() {
-            window.location.href = "http://localhost:9281/doctor/downloadExcel";
+            window.location.href = "http://localhost:9000/doctor/downloadExcel";
         },
         //文件上传
         handleProgress() {

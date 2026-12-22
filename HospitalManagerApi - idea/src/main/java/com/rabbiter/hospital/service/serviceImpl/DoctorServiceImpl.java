@@ -4,6 +4,7 @@ import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -86,7 +87,7 @@ public class DoctorServiceImpl implements DoctorService {
         //如果账号已存在则返回false
         List<Doctor> doctors = this.doctorMapper.selectList(null);
         for (Doctor doctor1 : doctors) {
-            if (doctor.getdId() == doctor1.getdId()) {
+            if (doctor1.getdId().equals(doctor.getdId())) {
                 return false;
             }
         }
@@ -197,7 +198,10 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     public Boolean downloadExcel(HttpServletResponse response) throws IOException {
         List<Doctor> doctors = this.findAll();
-        Workbook workbook = ExcelExportUtil.exportExcel(new ExportParams(), Doctor.class, doctors);
+        ExportParams params = new ExportParams();
+        params.setType(ExcelType.XSSF);//导出xlsx格式，与文件名后缀一致
+        params.setExclusions(new String[]{"密码"});//不导出密码列
+        Workbook workbook = ExcelExportUtil.exportExcel(params, Doctor.class, doctors);
         ServletOutputStream stream = response.getOutputStream();
         response.setHeader("content-disposition", "attachment;fileName="+ URLEncoder.encode("医院医生信息.xlsx", "UTF-8"));
         workbook.write(stream);
