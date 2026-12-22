@@ -16,7 +16,7 @@ public class Doctor implements Serializable {
     @TableId(value = "d_id")
     @Excel(name = "账号")
     private Integer dId;
-    @JsonProperty("dPassword")
+    @JsonProperty(value = "dPassword", access = JsonProperty.Access.WRITE_ONLY)
     @Excel(name = "密码")
     private String dPassword;
     @JsonProperty("dName")

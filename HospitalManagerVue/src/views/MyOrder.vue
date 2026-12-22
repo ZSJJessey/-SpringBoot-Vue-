@@ -147,8 +147,14 @@ export default {
         },
         //查看报告单
         seeReport(id) {
-            window.location.href =
-                "http://localhost:9000/patient/pdf?oId=" + id;
+            //请求头要带token，所以先取回文件再打开
+            request
+                .get("patient/pdf", { params: { oId: id }, responseType: "blob" })
+                .then((res) => {
+                    window.location.href = URL.createObjectURL(
+                        new Blob([res.data], { type: "application/pdf" })
+                    );
+                });
         },
         //点击缴费按钮
         priceClick(oId, dId) {

@@ -1,5 +1,6 @@
 import axios from "axios"
-import { getToken } from "@/utils/storage.js";
+import { Message } from "element-ui";
+import { getToken, clearToken } from "@/utils/storage.js";
 
 //全局定义一个单例的axios对象
 const request = axios.create({
@@ -17,6 +18,21 @@ request.interceptors.request.use(config => {
   return config;
 }, error => {
   // Do something with request error
+  return Promise.reject(error);
+});
+//未登录或登录过期时回到登录页，没有权限时给出提示
+request.interceptors.response.use(response => response, error => {
+  const status = error.response && error.response.status;
+  if (status === 401) {
+    //同时有多个请求失败时只提示一次
+    if (getToken() !== null) {
+      clearToken();
+      Message.error("登录已过期，请重新登录");
+    }
+    window.location.hash = "#/login";
+  } else if (status === 403) {
+    Message.error("没有权限访问");
+  }
   return Promise.reject(error);
 });
 // 导出axios对象

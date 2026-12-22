@@ -54,7 +54,7 @@
             <el-form :model="addForm" :rules="rules" ref="ruleForm">
 
                 <el-form-item label="药品图片" prop="csAvatar">
-                    <el-upload action="http://localhost:9000/admin/uploadAvatar" list-type="picture-card"
+                    <el-upload action="http://localhost:9000/admin/uploadAvatar" :headers="uploadHeaders" list-type="picture-card"
                         :auto-upload="true" :limit="1" ref="upload" :on-change="handleChange"
                         :on-preview="handlePictureCardPreview" :on-success="handleSuccess" :on-remove="handleRemove"
                         :file-list="fileList">
@@ -101,7 +101,7 @@
                
                 <el-form-item label="药品图片" prop="csAvatar">
                     <img width="30%" :src="getFullImageUrl(modifyForm.d_avatarUrl)" alt="" />
-                    <el-upload action="http://localhost:9000/admin/uploadAvatar" list-type="picture-card"
+                    <el-upload action="http://localhost:9000/admin/uploadAvatar" :headers="uploadHeaders" list-type="picture-card"
                         :auto-upload="true" :limit="1" ref="upload" :on-change="handleChange"
                         :on-preview="handlePictureCardPreview" :on-success="handleSuccess" :on-remove="handleRemove"
                         :file-list="fileList">
@@ -144,11 +144,14 @@
 </template>
 <script>
 import request from "@/utils/request.js";
+import { getToken } from "@/utils/storage.js";
 import { toLoad } from "@/utils/initialize.js";
 export default {
     name: "DrugList",
     data() {
         return {
+            //上传图片时带上登录凭证
+            uploadHeaders: { token: getToken() },
             dialogVisibleimg: false,
             dialogImageUrl: "",
             fileList: [],

@@ -120,7 +120,7 @@
             <el-form :model="addForm" :rules="rules" ref="ruleForm">
 
                 <el-form-item label="头像" prop="csAvatar">
-                    <el-upload action="http://localhost:9000/admin/uploadAvatar" list-type="picture-card"
+                    <el-upload action="http://localhost:9000/admin/uploadAvatar" :headers="uploadHeaders" list-type="picture-card"
                         :auto-upload="true" :limit="1" ref="upload" :on-change="handleChange"
                         :on-preview="handlePictureCardPreview" :on-success="handleSuccess" :on-remove="handleRemove"
                         :file-list="fileList">
@@ -234,6 +234,7 @@
 </template>
 <script>
 import request from "@/utils/request.js";
+import { getToken } from "@/utils/storage.js";
 import { toLoad } from "@/utils/initialize.js";
 export default {
     name: "DoctorList",
@@ -262,6 +263,8 @@ export default {
             }
         };
         return {
+            //上传图片时带上登录凭证
+            uploadHeaders: { token: getToken() },
             //文件上传
             dialogVisibleimg: false,
             dialogImageUrl: "",
@@ -416,7 +419,16 @@ export default {
         },
         //导出医生信息
         exportDoctors() {
-            window.location.href = "http://localhost:9000/doctor/downloadExcel";
+            //请求头要带token，所以先取回文件再保存
+            request
+                .get("doctor/downloadExcel", { responseType: "blob" })
+                .then((res) => {
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(res.data);
+                    link.download = "医院医生信息.xlsx";
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                });
         },
         //文件上传
         handleProgress() {

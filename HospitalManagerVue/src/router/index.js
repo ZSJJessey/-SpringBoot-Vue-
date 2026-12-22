@@ -235,7 +235,8 @@ const router = new VueRouter({
 });
 //没登录的情况下，访问任何一个页面都会返回登录页面
 router.beforeEach((to, from, next) => {
-  if (to.meta.requireAuth) {
+  //父级页面需要登录时，子页面也需要登录
+  if (to.matched.some(record => record.meta.requireAuth)) {
     const token = getToken();
     if (token !== null) {
       //直接放行

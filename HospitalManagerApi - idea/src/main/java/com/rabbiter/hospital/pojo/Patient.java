@@ -2,6 +2,7 @@ package com.rabbiter.hospital.pojo;
 
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @TableName("patient")
@@ -9,7 +10,7 @@ public class Patient {
     @TableId(value = "p_id")
     @JsonProperty("pId")
     private int pId;
-    @JsonProperty("pPassword")
+    @JsonProperty(value = "pPassword", access = JsonProperty.Access.WRITE_ONLY)
     //@TableField(select = false)
     private String pPassword;
     @JsonProperty("pName")
@@ -53,6 +54,7 @@ public class Patient {
         this.pId = pId;
     }
 
+    @JsonIgnore
     public String getPPassword() {
         return pPassword;
     }

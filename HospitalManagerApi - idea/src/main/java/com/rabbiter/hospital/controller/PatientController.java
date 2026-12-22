@@ -1,5 +1,6 @@
 package com.rabbiter.hospital.controller;
 
+import com.rabbiter.hospital.interceptors.JwtInterceptor;
 import com.rabbiter.hospital.mapper.OrderMapper;
 import com.rabbiter.hospital.pojo.Orders;
 import com.rabbiter.hospital.pojo.Patient;
@@ -91,7 +92,9 @@ public class PatientController {
      */
     @RequestMapping("addOrder")
     @ResponseBody
-    public ResponseData addOrder(Orders order, String arId){
+    public ResponseData addOrder(Orders order, String arId, @RequestAttribute(JwtInterceptor.LOGIN_ROLE) String role, @RequestAttribute(JwtInterceptor.LOGIN_ID) Integer loginId){
+        if (JwtInterceptor.PATIENT.equals(role) && order.getPId() != loginId)
+            return ResponseData.fail("只能给自己挂号");
         System.out.println(arId);
         if (this.orderService.addOrder(order, arId))
         return ResponseData.success("插入挂号信息成功");

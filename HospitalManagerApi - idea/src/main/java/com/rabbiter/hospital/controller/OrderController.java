@@ -1,5 +1,7 @@
 package com.rabbiter.hospital.controller;
 
+import com.rabbiter.hospital.interceptors.JwtInterceptor;
+import com.rabbiter.hospital.mapper.OrderMapper;
 import com.rabbiter.hospital.pojo.Orders;
 import com.rabbiter.hospital.service.OrderService;
 import com.rabbiter.hospital.utils.ResponseData;
@@ -7,6 +9,7 @@ import com.rabbiter.hospital.utils.TodayUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 @CrossOrigin
 @RestController
@@ -14,12 +17,25 @@ import java.util.ArrayList;
 public class OrderController {
     @Autowired
     private OrderService orderService;
+    @Resource
+    private OrderMapper orderMapper;
+
+    /**
+     * 医生只能处理自己的挂号单，管理员不限
+     */
+    private boolean isOwnOrder(int oId, String role, int loginId) {
+        if (JwtInterceptor.ADMIN.equals(role)) return true;
+        Orders order = this.orderMapper.selectById(oId);
+        return order != null && order.getdId() == loginId;
+    }
     /**
      * 根据id更新挂号信息
      */
     @PostMapping("updateOrder")
     @ResponseBody
-    public ResponseData updateOrder(@RequestBody Orders orders) {
+    public ResponseData updateOrder(@RequestBody Orders orders, @RequestAttribute(JwtInterceptor.LOGIN_ROLE) String role, @RequestAttribute(JwtInterceptor.LOGIN_ID) Integer loginId) {
+        if (!isOwnOrder(orders.getOId(), role, loginId))
+            return ResponseData.fail("只能处理自己的挂号单");
         if (this.orderService.updateOrder(orders))
             return ResponseData.success("更新挂号信息成功");
 
@@ -90,7 +106,9 @@ public class OrderController {
      */
     @PostMapping("updateOrderByAdd")
     @ResponseBody
-    public ResponseData updateOrderByAdd(@RequestBody Orders order){
+    public ResponseData updateOrderByAdd(@RequestBody Orders order, @RequestAttribute(JwtInterceptor.LOGIN_ROLE) String role, @RequestAttribute(JwtInterceptor.LOGIN_ID) Integer loginId){
+        if (!isOwnOrder(order.getOId(), role, loginId))
+            return ResponseData.fail("只能处理自己的挂号单");
         if (this.orderService.updateOrderByAdd(order))
             return ResponseData.success("增加诊断及医生意见成功");
         return ResponseData.fail("增加诊断及医生意见失败");
